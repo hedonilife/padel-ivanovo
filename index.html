@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1610" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Падел Иваново · Ход запуска</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1610;
+      --bg-2: #122018;
+      --panel: #16281e;
+      --panel-2: #1c3226;
+      --line: rgba(183, 243, 74, 0.14);
+      --text: #f2f7f1;
+      --muted: #9bb0a2;
+      --lime: #b7f34a;
+      --lime-dim: rgba(183, 243, 74, 0.16);
+      --coral: #ff6b4a;
+      --amber: #f0c24b;
+      --ok: #6fdc8c;
+      --warn: #f0c24b;
+      --block: #ff6b4a;
+      --todo: #6d8576;
+      --radius: 18px;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+      --font: "Figtree", system-ui, sans-serif;
+      --display: "Syne", "Figtree", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: var(--font);
+      color: var(--text);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(183, 243, 74, 0.12), transparent 55%),
+        radial-gradient(900px 500px at 100% 0%, rgba(255, 107, 74, 0.08), transparent 50%),
+        linear-gradient(180deg, #0b1610 0%, #0e1a13 40%, #0b1610 100%);
+      background-attachment: fixed;
+    }
+
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--lime); }
+
+    /* —— Login —— */
+    #login {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .login-card {
+      width: min(420px, 100%);
+      background: linear-gradient(180deg, var(--panel), var(--bg-2));
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 36px 28px 28px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .login-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px; height: 56px;
+      border-radius: 16px;
+      background: var(--lime-dim);
+      color: var(--lime);
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 22px;
+      margin-bottom: 18px;
+    }
+    .login-card h1 {
+      font-family: var(--display);
+      font-size: clamp(1.5rem, 4vw, 1.85rem);
+      margin: 0 0 8px;
+      letter-spacing: -0.03em;
+    }
+    .login-card p { margin: 0 0 22px; color: var(--muted); }
+    .code-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .code-row input {
+      width: 52px; height: 60px;
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,0.25);
+      outline: none;
+    }
+    .code-row input:focus { border-color: var(--lime); box-shadow: 0 0 0 3px var(--lime-dim); }
+    .login-card .go {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: var(--lime);
+      color: #102016;
+      font-weight: 700;
+    }
+    .login-status { min-height: 1.3em; color: var(--coral); font-size: 0.92rem; margin: 10px 0 0; }
+
+    /* —— App shell —— */
+    #app { display: none; max-width: 1120px; margin: 0 auto; padding: 18px 16px 64px; }
+    #app.is-on { display: block; }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .brand-kicker {
+      color: var(--lime);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin: 0 0 6px;
+    }
+    .brand-title {
+      font-family: var(--display);
+      font-size: clamp(1.55rem, 4.5vw, 2.15rem);
+      letter-spacing: -0.04em;
+      margin: 0;
+      line-height: 1.05;
+    }
+    .brand-sub { margin: 8px 0 0; color: var(--muted); font-size: 0.95rem; }
+    .top-actions { display: flex; gap: 8px; flex-shrink: 0; }
+    .ghost {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+      border-radius: 999px;
+      padding: 8px 14px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .ghost:hover { color: var(--text); border-color: rgba(183,243,74,0.35); }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; }
+      .topbar { flex-direction: column; }
+    }
+
+    .panel {
+      background: linear-gradient(165deg, rgba(28,50,38,0.92), rgba(18,32,24,0.95));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .ready-big {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .ready-pct {
+      font-family: var(--display);
+      font-size: clamp(3rem, 10vw, 4.2rem);
+      line-height: 0.9;
+      letter-spacing: -0.05em;
+      color: var(--lime);
+    }
+    .ready-label { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+    .pulse {
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+      margin: 8px 0 16px;
+    }
+    .pulse > span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, #6fdc8c, var(--lime));
+      border-radius: inherit;
+      width: 0;
+      transition: width 0.6s ease;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 640px) {
+      .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat {
+      background: rgba(0,0,0,0.18);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .stat b {
+      display: block;
+      font-family: var(--display);
+      font-size: 1.35rem;
+      letter-spacing: -0.03em;
+    }
+    .stat span { color: var(--muted); font-size: 0.8rem; }
+
+    .now-card h2, .section-title {
+      font-family: var(--display);
+      font-size: 1.05rem;
+      margin: 0 0 12px;
+      letter-spacing: -0.02em;
+    }
+    .now-line {
+      display: grid;
+      gap: 10px;
+    }
+    .now-item {
+      background: rgba(0,0,0,0.18);
+      border-radius: 14px;
+      padding: 12px 14px;
+      border-left: 3px solid var(--lime);
+    }
+    .now-item.block { border-left-color: var(--block); }
+    .now-item.warn { border-left-color: var(--amber); }
+    .now-item .k { color: var(--muted); font-size: 0.78rem; margin-bottom: 4px; }
+    .now-item .v { font-weight: 600; line-height: 1.35; }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0 14px;
+      margin-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: 0 0 auto;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .tab[aria-selected="true"] {
+      background: var(--lime-dim);
+      color: var(--lime);
+      border-color: rgba(183,243,74,0.28);
+    }
+
+    .view { display: none; }
+    .view.is-on { display: block; }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .filters select, .filters input[type="search"] {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+    .filters input[type="search"] { flex: 1 1 180px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip {
+      border: 1px solid var(--line);
+      background: transparent;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .chip.on {
+      background: var(--lime-dim);
+      color: var(--lime);
+      border-color: rgba(183,243,74,0.3);
+    }
+
+    .zone-bars { display: grid; gap: 10px; }
+    .zone-row { display: grid; grid-template-columns: 110px 1fr 48px; gap: 10px; align-items: center; }
+    @media (max-width: 520px) {
+      .zone-row { grid-template-columns: 88px 1fr 40px; font-size: 0.88rem; }
+    }
+    .bar {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+    }
+    .bar > i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, #3d8b5f, var(--lime));
+      border-radius: inherit;
+    }
+    .zone-row .n { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .task-list, .sync-list, .phase-list, .upd-list { display: grid; gap: 10px; }
+    .task {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 14px 12px;
+    }
+    .task-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+    }
+    .tag.p1 { background: rgba(255,107,74,0.18); color: #ffb09d; }
+    .tag.p2 { background: rgba(240,194,75,0.16); color: #f0c24b; }
+    .tag.p3 { background: rgba(255,255,255,0.06); color: var(--muted); }
+    .tag.st-todo { color: var(--todo); }
+    .tag.st-work { background: rgba(240,194,75,0.16); color: var(--amber); }
+    .tag.st-done { background: rgba(111,220,140,0.16); color: var(--ok); }
+    .tag.st-block { background: rgba(255,107,74,0.18); color: var(--coral); }
+    .tag.st-pause { background: rgba(255,255,255,0.08); color: var(--muted); }
+
+    .task h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      font-weight: 650;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+    }
+    .task .meta {
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.4;
+    }
+    .task .result {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .phase {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .phase-head {
+      width: 100%;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: start;
+      text-align: left;
+      border: 0;
+      background: transparent;
+      padding: 14px;
+    }
+    .phase-head:hover { background: rgba(255,255,255,0.03); }
+    .phase-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      margin-top: 5px;
+      background: var(--todo);
+      box-shadow: 0 0 0 4px rgba(255,255,255,0.04);
+    }
+    .phase-dot.done { background: var(--ok); }
+    .phase-dot.work { background: var(--amber); }
+    .phase-head h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .phase-head .crit { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
+    .phase-head .prog-meta {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      align-items: center;
+      font-size: 0.8rem;
+      color: #7f9789;
+    }
+    .phase-bar {
+      flex: 1 1 120px;
+      min-width: 100px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+    }
+    .phase-bar > i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, #3d8b5f, var(--lime));
+      border-radius: inherit;
+    }
+    .phase-chevron {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 1.1rem;
+      transition: transform 0.2s ease;
+      line-height: 1;
+    }
+    .phase.is-open .phase-chevron { transform: rotate(180deg); color: var(--lime); }
+    .phase-body {
+      display: none;
+      padding: 0 14px 14px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .phase.is-open .phase-body { display: block; }
+    .phase-sec { margin-top: 14px; }
+    .phase-sec h4 {
+      margin: 0 0 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--lime);
+    }
+    .phase-sec.muted h4 { color: #7f9789; }
+    .phase-task {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .phase-task:last-child { border-bottom: 0; }
+    .phase-task .tags { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .phase-task .ttl {
+      grid-column: 2;
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .phase-task .sub {
+      grid-column: 2;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    .phase-task.is-gate .ttl { color: var(--text); }
+    .phase-task.missing .ttl { color: var(--coral); font-weight: 500; }
+
+    .upd {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .upd time {
+      display: block;
+      color: var(--lime);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .upd h3 { margin: 0 0 6px; font-size: 1.02rem; }
+    .upd p { margin: 0; color: var(--muted); line-height: 1.45; }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 28px 12px;
+      border: 1px dashed var(--line);
+      border-radius: 16px;
+    }
+
+    .foot {
+      margin-top: 28px;
+      color: #6f8578;
+      font-size: 0.8rem;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .count-hint { color: var(--muted); font-size: 0.85rem; margin: -4px 0 12px; }
+  </style>
+</head>
+<body>
+  <section id="login">
+    <div class="login-card">
+      <div class="login-mark" aria-hidden="true">P</div>
+      <h1>Падел Иваново</h1>
+      <p>Ход запуска клуба · вход по коду</p>
+      <form id="login-form" autocomplete="one-time-code">
+        <div class="code-row" role="group" aria-label="Код доступа">
+          <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Цифра 1" />
+          <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Цифра 2" />
+          <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Цифра 3" />
+          <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Цифра 4" />
+        </div>
+        <button class="go" type="submit">Войти</button>
+        <p class="login-status" id="login-status" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <main id="app">
+    <header class="topbar">
+      <div>
+        <p class="brand-kicker">Запуск клуба</p>
+        <h1 class="brand-title" id="app-title">Падел Иваново</h1>
+        <p class="brand-sub" id="app-sub"></p>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="ghost" id="btn-exit">Выход</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="panel">
+        <div class="ready-big">
+          <div>
+            <div class="ready-pct" id="ready-pct">0%</div>
+            <div class="ready-label">готовность дорожной карты</div>
+          </div>
+        </div>
+        <div class="pulse" aria-hidden="true"><span id="ready-bar"></span></div>
+        <div class="stat-grid" id="stat-grid"></div>
+      </div>
+      <div class="panel now-card">
+        <h2>Сейчас важно</h2>
+        <div class="now-line" id="now-line"></div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Разделы">
+      <button class="tab" role="tab" data-view="overview" aria-selected="true">Обзор</button>
+      <button class="tab" role="tab" data-view="tasks" aria-selected="false">Задачи</button>
+      <button class="tab" role="tab" data-view="sync" aria-selected="false">Sync стройка</button>
+      <button class="tab" role="tab" data-view="phases" aria-selected="false">Фазы</button>
+      <button class="tab" role="tab" data-view="updates" aria-selected="false">Обновления</button>
+    </nav>
+
+    <section class="view is-on" id="view-overview" role="tabpanel">
+      <div class="panel" style="margin-bottom:14px">
+        <h2 class="section-title">По зонам</h2>
+        <div class="zone-bars" id="zone-bars"></div>
+      </div>
+      <div class="panel">
+        <h2 class="section-title">P1 без закрытия</h2>
+        <p class="count-hint" id="p1-hint"></p>
+        <div class="task-list" id="p1-list"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-tasks" role="tabpanel">
+      <div class="chip-row" id="prio-chips">
+        <button type="button" class="chip on" data-prio="all">Все</button>
+        <button type="button" class="chip" data-prio="P1">P1</button>
+        <button type="button" class="chip" data-prio="P2">P2</button>
+        <button type="button" class="chip" data-prio="P3">P3</button>
+      </div>
+      <div class="filters">
+        <select id="f-zone"><option value="">Зона · все</option></select>
+        <select id="f-phase"><option value="">Фаза · все</option></select>
+        <select id="f-status"><option value="">Статус · все</option></select>
+        <select id="f-owner"><option value="">Исполнитель · все</option></select>
+        <input type="search" id="f-q" placeholder="Поиск по задаче…" />
+      </div>
+      <p class="count-hint" id="task-hint"></p>
+      <div class="task-list" id="task-list"></div>
+    </section>
+
+    <section class="view" id="view-sync" role="tabpanel">
+      <div class="panel" style="margin-bottom:14px">
+        <h2 class="section-title">Вехи объекта</h2>
+        <p class="count-hint">От этих дат зависит soft open. Статусы зеркалят зону Sync на дорожной карте.</p>
+      </div>
+      <div class="sync-list" id="sync-list"></div>
+    </section>
+
+    <section class="view" id="view-phases" role="tabpanel">
+      <p class="count-hint">Нажми на фазу — откроется чекпоинт и все задачи этой недели. Первая незакрытая раскрыта сразу.</p>
+      <div class="phase-list" id="phase-list"></div>
+    </section>
+
+    <section class="view" id="view-updates" role="tabpanel">
+      <div class="upd-list" id="upd-list"></div>
+    </section>
+
+    <p class="foot" id="foot"></p>
+  </main>
+
+  <script src="./data.js"></script>
+  <script>
+    const PASS_HASH = "1f70605832904ce607ab09b924407ce119a6f0dd9bd61e944e3091c65e30d3d6";
+    const AUTH_KEY = "padel-ivanovo-dash-v1";
+
+    const STATUS_MAP = {
+      "⬜": { label: "не начато", cls: "st-todo" },
+      "🟡": { label: "в работе", cls: "st-work" },
+      "✅": { label: "готово", cls: "st-done" },
+      "⏸": { label: "пауза", cls: "st-pause" },
+      "⛔": { label: "блок", cls: "st-block" },
+    };
+
+    async function sha256(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function statusTag(st) {
+      const m = STATUS_MAP[st] || { label: st || "—", cls: "st-todo" };
+      return `<span class="tag ${m.cls}">${esc(m.label)}</span>`;
+    }
+
+    function prioTag(p) {
+      const cls = p === "P1" ? "p1" : p === "P2" ? "p2" : "p3";
+      return `<span class="tag ${cls}">${esc(p || "—")}</span>`;
+    }
+
+    function taskCard(t) {
+      const result = t.result
+        ? `<div class="result">Результат: ${esc(t.result)}</div>`
+        : "";
+      const bits = [t.zone, t.phase, t.owner, t.stream].filter(Boolean).join(" · ");
+      return `<article class="task">
+        <div class="task-top">${prioTag(t.priority)}${statusTag(t.status)}<span class="tag">${esc(t.id)}</span></div>
+        <h3>${esc(t.title)}</h3>
+        <div class="meta">${esc(bits)}</div>
+        ${result}
+      </article>`;
+    }
+
+    function unlock() {
+      document.getElementById("login").style.display = "none";
+      document.getElementById("app").classList.add("is-on");
+      renderApp();
+    }
+
+    function lock() {
+      sessionStorage.removeItem(AUTH_KEY);
+      location.reload();
+    }
+
+    /* —— Login UX —— */
+    const inputs = [...document.querySelectorAll(".code-row input")];
+    inputs.forEach((inp, i) => {
+      inp.addEventListener("input", () => {
+        inp.value = inp.value.replace(/\D/g, "").slice(0, 1);
+        if (inp.value && i < inputs.length - 1) inputs[i + 1].focus();
+      });
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !inp.value && i > 0) inputs[i - 1].focus();
+      });
+      inp.addEventListener("paste", (e) => {
+        e.preventDefault();
+        const text = (e.clipboardData.getData("text") || "").replace(/\D/g, "").slice(0, 4);
+        text.split("").forEach((ch, idx) => { if (inputs[idx]) inputs[idx].value = ch; });
+        if (text.length) inputs[Math.min(text.length, 3)].focus();
+      });
+    });
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = inputs.map((i) => i.value).join("");
+      const status = document.getElementById("login-status");
+      if (code.length !== 4) {
+        status.textContent = "Введите 4 цифры";
+        return;
+      }
+      const hash = await sha256(code);
+      if (hash !== PASS_HASH) {
+        status.textContent = "Неверный код";
+        inputs.forEach((i) => (i.value = ""));
+        inputs[0].focus();
+        return;
+      }
+      sessionStorage.setItem(AUTH_KEY, "1");
+      unlock();
+    });
+
+    document.getElementById("btn-exit").addEventListener("click", lock);
+
+    if (sessionStorage.getItem(AUTH_KEY) === "1") unlock();
+
+    /* —— App —— */
+    let state = { prio: "all", zone: "", phase: "", status: "", owner: "", q: "" };
+
+    function data() {
+      if (!window.ROADMAP) throw new Error("Нет data.js");
+      return window.ROADMAP;
+    }
+
+    function filteredTasks() {
+      const d = data();
+      return d.tasks.filter((t) => {
+        if (state.prio !== "all" && t.priority !== state.prio) return false;
+        if (state.zone && t.zone !== state.zone) return false;
+        if (state.phase && t.phase !== state.phase) return false;
+        if (state.status && t.status !== state.status) return false;
+        if (state.owner && t.owner !== state.owner) return false;
+        if (state.q) {
+          const hay = `${t.id} ${t.title} ${t.result} ${t.comment}`.toLowerCase();
+          if (!hay.includes(state.q.toLowerCase())) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderApp() {
+      const d = data();
+      const s = d.summary;
+      document.getElementById("app-title").textContent = d.meta.title;
+      document.getElementById("app-sub").textContent =
+        `${d.meta.subtitle} · ${d.meta.horizon} · обновлено ${d.meta.updated}`;
+      document.getElementById("ready-pct").textContent = `${s.readiness_pct}%`;
+      document.getElementById("ready-bar").style.width = `${s.readiness_pct}%`;
+
+      document.getElementById("stat-grid").innerHTML = `
+        <div class="stat"><b>${s.total}</b><span>всего задач</span></div>
+        <div class="stat"><b>${s.p1_open}</b><span>P1 открыто</span></div>
+        <div class="stat"><b>${s.in_progress}</b><span>в работе</span></div>
+        <div class="stat"><b>${s.blocked}</b><span>блокеры</span></div>
+      `;
+
+      const openP1 = d.tasks.filter((t) => t.priority === "P1" && t.status !== "✅");
+      const blocked = d.tasks.filter((t) => t.status === "⛔");
+      const inWork = d.tasks.filter((t) => t.status === "🟡");
+      const syncOpen = (d.sync || []).filter((x) => x.status !== "✅");
+
+      const now = [];
+      if (blocked.length) {
+        now.push({
+          k: "Блокеры",
+          v: blocked.slice(0, 2).map((t) => t.title).join("; ") || "есть",
+          cls: "block",
+        });
+      }
+      now.push({
+        k: "P1 к закрытию",
+        v: `${openP1.length} из ${s.p1}`,
+        cls: openP1.length ? "warn" : "",
+      });
+      now.push({
+        k: "В работе сейчас",
+        v: inWork.length
+          ? inWork.slice(0, 2).map((t) => t.title).join("; ")
+          : "пока нет задач со статусом «в работе» — статусы правятся в таблице",
+        cls: "",
+      });
+      now.push({
+        k: "Sync стройка",
+        v: `${syncOpen.length} вех без закрытия`,
+        cls: syncOpen.length ? "warn" : "",
+      });
+
+      document.getElementById("now-line").innerHTML = now
+        .map((n) => `<div class="now-item ${n.cls}"><div class="k">${esc(n.k)}</div><div class="v">${esc(n.v)}</div></div>`)
+        .join("");
+
+      // zones
+      const zones = {};
+      d.tasks.forEach((t) => {
+        const z = t.zone || "Прочее";
+        if (!zones[z]) zones[z] = { total: 0, done: 0 };
+        zones[z].total += 1;
+        if (t.status === "✅") zones[z].done += 1;
+      });
+      const zoneHtml = Object.entries(zones)
+        .sort((a, b) => b[1].total - a[1].total)
+        .map(([name, v]) => {
+          const pct = Math.round((100 * v.done) / v.total);
+          return `<div class="zone-row">
+            <div>${esc(name)}</div>
+            <div class="bar"><i style="width:${pct}%"></i></div>
+            <div class="n">${v.done}/${v.total}</div>
+          </div>`;
+        })
+        .join("");
+      document.getElementById("zone-bars").innerHTML = zoneHtml;
+
+      document.getElementById("p1-hint").textContent =
+        openP1.length ? `${openP1.length} задач приоритета P1 ещё открыты` : "Все P1 закрыты";
+      document.getElementById("p1-list").innerHTML = openP1.length
+        ? openP1.slice(0, 12).map(taskCard).join("")
+        : `<div class="empty">P1 закрыты — можно смотреть P2</div>`;
+
+      // filter options
+      fillSelect("f-zone", [...new Set(d.tasks.map((t) => t.zone).filter(Boolean))].sort());
+      fillSelect("f-phase", [...new Set(d.tasks.map((t) => t.phase).filter(Boolean))]);
+      fillSelect(
+        "f-status",
+        [...new Set(d.tasks.map((t) => t.status).filter(Boolean))],
+        (st) => (STATUS_MAP[st] ? STATUS_MAP[st].label : st)
+      );
+      fillSelect("f-owner", [...new Set(d.tasks.map((t) => t.owner).filter(Boolean))].sort());
+
+      renderTasks();
+      renderSync();
+      renderPhases();
+      renderUpdates();
+
+      document.getElementById("foot").textContent =
+        `Данные из дорожной карты · ${d.summary.total} задач · снимок ${d.meta.updated}. Статусы обновляются в Google Sheet, затем пересобирается дашборд.`;
+    }
+
+    function fillSelect(id, values, labelFn) {
+      const el = document.getElementById(id);
+      const cur = el.value;
+      const first = el.querySelector("option").outerHTML;
+      el.innerHTML =
+        first +
+        values
+          .map((v) => `<option value="${esc(v)}">${esc(labelFn ? labelFn(v) : v)}</option>`)
+          .join("");
+      el.value = cur;
+    }
+
+    function renderTasks() {
+      const list = filteredTasks();
+      document.getElementById("task-hint").textContent = `Показано: ${list.length}`;
+      document.getElementById("task-list").innerHTML = list.length
+        ? list.map(taskCard).join("")
+        : `<div class="empty">Ничего не нашлось — сбрось фильтры</div>`;
+    }
+
+    function renderSync() {
+      const items = data().sync || [];
+      document.getElementById("sync-list").innerHTML = items
+        .map((s) => {
+          return `<article class="task">
+            <div class="task-top">${statusTag(s.status)}<span class="tag">${esc(s.id)}</span><span class="tag">${esc(s.owner)}</span></div>
+            <h3>${esc(s.milestone)}</h3>
+            <div class="meta">${esc([s.date_plan && `план: ${s.date_plan}`, s.comment].filter(Boolean).join(" · ") || "дата плана пока не стоит")}</div>
+          </article>`;
+        })
+        .join("");
+    }
+
+    const PHASE_WEEKS = {
+      "W1-2": ["1–2", "1-2"],
+      "W3-4": ["3–4", "3-4"],
+      "W5-6": ["5–6", "5-6"],
+      W7: ["7"],
+      W8: ["8"],
+      D30: ["после open 1–4", "после open 5–12"],
+    };
+
+    function phaseTaskRow(t, { gate = false } = {}) {
+      return `<div class="phase-task ${gate ? "is-gate" : ""}">
+        <div class="tags">${prioTag(t.priority)}${statusTag(t.status)}</div>
+        <div class="ttl">${esc(t.title)}</div>
+        <div class="sub">${esc([t.id, t.zone, t.owner, t.result].filter(Boolean).join(" · "))}</div>
+      </div>`;
+    }
+
+    function missingTaskRow(id) {
+      return `<div class="phase-task missing">
+        <div class="tags"><span class="tag">нет в снимке</span></div>
+        <div class="ttl">${esc(id)}</div>
+        <div class="sub">ID есть в чекпоинте, но задачи нет в текущих данных</div>
+      </div>`;
+    }
+
+    function renderPhases() {
+      const tasks = data().tasks;
+      const byId = Object.fromEntries(tasks.map((t) => [t.id, t]));
+      const phases = data().phases || [];
+
+      let openIdx = phases.findIndex((p) => {
+        const ids = (p.linked || "").split(",").map((x) => x.trim()).filter(Boolean);
+        const linked = ids.map((id) => byId[id]).filter(Boolean);
+        return !(linked.length && linked.every((t) => t.status === "✅"));
+      });
+      if (openIdx < 0) openIdx = 0;
+
+      document.getElementById("phase-list").innerHTML = phases
+        .map((p, idx) => {
+          const ids = (p.linked || "").split(",").map((x) => x.trim()).filter(Boolean);
+          const gateTasks = ids.map((id) => byId[id] || null);
+          const gateFound = gateTasks.filter(Boolean);
+          const gateDone = gateFound.filter((t) => t.status === "✅").length;
+          const weeks = PHASE_WEEKS[p.id] || [];
+          const allInPhase = tasks
+            .filter((t) => weeks.includes(t.week))
+            .sort((a, b) => {
+              const ga = ids.includes(a.id) ? 0 : 1;
+              const gb = ids.includes(b.id) ? 0 : 1;
+              if (ga !== gb) return ga - gb;
+              const pa = a.priority || "P9";
+              const pb = b.priority || "P9";
+              if (pa !== pb) return pa.localeCompare(pb);
+              return a.id.localeCompare(b.id);
+            });
+          const allDoneN = allInPhase.filter((t) => t.status === "✅").length;
+          const allPct = allInPhase.length
+            ? Math.round((100 * allDoneN) / allInPhase.length)
+            : 0;
+          const work =
+            gateFound.some((t) => t.status === "🟡") ||
+            allInPhase.some((t) => t.status === "🟡");
+          const gateClosed =
+            gateFound.length > 0 && gateDone === gateFound.length && gateFound.length === ids.length;
+          const dot = gateClosed ? "done" : work ? "work" : "";
+          const isOpen = idx === openIdx;
+
+          const gateHtml = ids
+            .map((id) => (byId[id] ? phaseTaskRow(byId[id], { gate: true }) : missingTaskRow(id)))
+            .join("");
+
+          const rest = allInPhase.filter((t) => !ids.includes(t.id));
+          const restHtml = rest.length
+            ? `<div class="phase-sec muted">
+                <h4>Ещё на этой неделе · ${rest.length}</h4>
+                ${rest.map((t) => phaseTaskRow(t)).join("")}
+              </div>`
+            : `<div class="phase-sec muted">
+                <h4>Ещё на этой неделе</h4>
+                <div class="empty" style="padding:12px">Все задачи недели уже в критерии выше · всего ${allInPhase.length}</div>
+              </div>`;
+
+          return `<article class="phase ${isOpen ? "is-open" : ""}" data-phase-id="${esc(p.id)}">
+            <button type="button" class="phase-head" aria-expanded="${isOpen ? "true" : "false"}">
+              <div class="phase-dot ${dot}" aria-hidden="true"></div>
+              <div>
+                <h3>${esc(p.checkpoint)} ${statusTag(p.status)}</h3>
+                <p class="crit">${esc(p.criterion)}</p>
+                <div class="prog-meta">
+                  <span>чекпоинт ${gateDone}/${ids.length}</span>
+                  <span>фаза ${allDoneN}/${allInPhase.length || "—"}</span>
+                  <div class="phase-bar" title="${allPct}%"><i style="width:${allPct}%"></i></div>
+                </div>
+              </div>
+              <span class="phase-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="phase-body">
+              <div class="phase-sec">
+                <h4>Критерий готовности · ${ids.length}</h4>
+                ${gateHtml || `<div class="empty" style="padding:12px">Нет связанных задач</div>`}
+              </div>
+              ${restHtml}
+            </div>
+          </article>`;
+        })
+        .join("");
+
+      document.querySelectorAll("#phase-list .phase-head").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const card = btn.closest(".phase");
+          const willOpen = !card.classList.contains("is-open");
+          document.querySelectorAll("#phase-list .phase").forEach((el) => {
+            el.classList.remove("is-open");
+            el.querySelector(".phase-head")?.setAttribute("aria-expanded", "false");
+          });
+          if (willOpen) {
+            card.classList.add("is-open");
+            btn.setAttribute("aria-expanded", "true");
+          }
+        });
+      });
+    }
+
+    function renderUpdates() {
+      const list = data().updates || [];
+      document.getElementById("upd-list").innerHTML = list.length
+        ? list
+            .map(
+              (u) => `<article class="upd"><time datetime="${esc(u.date)}">${esc(u.date)}</time>
+              <h3>${esc(u.title)}</h3><p>${esc(u.body)}</p></article>`
+            )
+            .join("")
+        : `<div class="empty">Пока нет записей</div>`;
+    }
+
+    // tabs
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", "false"));
+        tab.setAttribute("aria-selected", "true");
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("is-on"));
+        document.getElementById(`view-${tab.dataset.view}`).classList.add("is-on");
+      });
+    });
+
+    document.querySelectorAll("#prio-chips .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#prio-chips .chip").forEach((c) => c.classList.remove("on"));
+        chip.classList.add("on");
+        state.prio = chip.dataset.prio;
+        renderTasks();
+      });
+    });
+
+    ["f-zone", "f-phase", "f-status", "f-owner"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", (e) => {
+        const map = { "f-zone": "zone", "f-phase": "phase", "f-status": "status", "f-owner": "owner" };
+        state[map[id]] = e.target.value;
+        renderTasks();
+      });
+    });
+    document.getElementById("f-q").addEventListener("input", (e) => {
+      state.q = e.target.value.trim();
+      renderTasks();
+    });
+  </script>
+</body>
+</html>
